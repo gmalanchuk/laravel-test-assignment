@@ -2,56 +2,52 @@
 
 namespace App\Http\Controllers;
 
+use App\Entities\Author;
+use App\Entities\Book;
+use App\Entities\Publisher;
 use App\Http\Requests\Book\BookStoreRequest;
+use App\Http\Resources\Book\BookResource;
 use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         //
     }
 
-    public function store(BookStoreRequest $request)
+    public function store(BookStoreRequest $request): BookResource
     {
-        dd($request->validated());
+        $validated = $request->validated();
+
+        $em = app('em');
+
+        $author = $em->getRepository(Author::class)->find($validated['author_id']);
+        $publisher = $em->getRepository(Publisher::class)->find($validated['publisher_id']);
+
+        $book = new Book();
+        $book->setTitle($validated['title']);
+        $book->setDescription($validated['description']);
+        $book->setPrice($validated['price']);
+        $book->setAuthor($author);
+        $book->setPublisher($publisher);
+
+        $em->persist($book);
+        $em->flush();
+
+        return new BookResource($book);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show($id)
     {
         //
     }
 
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, $id)
     {
         //
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
         //

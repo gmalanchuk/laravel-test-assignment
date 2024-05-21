@@ -15,7 +15,10 @@ class BookStoreRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'author_id' => ['required', 'exists:App\\Entities\\Author,id']
+            'description' => ['required', 'string'],
+            'price' => ['required', 'integer', 'min:0'],
+            'author_id' => ['required', 'exists:App\\Entities\\Author,id'],
+            'publisher_id' => ['required', 'exists:App\\Entities\\Publisher,id'],
         ];
     }
 }
