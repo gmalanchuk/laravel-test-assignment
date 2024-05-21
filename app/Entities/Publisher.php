@@ -2,6 +2,7 @@
 
 namespace App\Entities;
 
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\ArrayCollection;
 
@@ -27,7 +28,7 @@ class Publisher
     /**
      * @ORM\OneToMany(targetEntity="Book", mappedBy="publisher")
      */
-    private ArrayCollection $books;
+    private Collection $books;
 
     public function __construct()
     {
@@ -51,7 +52,7 @@ class Publisher
         $this->name = $name;
     }
 
-    public function getBooks(): ArrayCollection
+    public function getBooks(): Collection
     {
         return $this->books;
     }
