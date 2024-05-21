@@ -7,37 +7,26 @@ use App\Entities\Book;
 use App\Entities\Publisher;
 use App\Http\Requests\Book\BookStoreRequest;
 use App\Http\Resources\Book\BookResource;
+use App\Services\PaginationService;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Tools\Pagination\Paginator;
 use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
     protected $em;
+    protected $paginationService;
 
-    public function __construct(EntityManagerInterface $em)
+    public function __construct(EntityManagerInterface $em, PaginationService $paginationService)
     {
         $this->em = $em;
+        $this->paginationService = $paginationService;
     }
 
     public function index(Request $request)
     {
         $queryBuilder = $this->em->getRepository(Book::class)->createQueryBuilder('p');
-
-        // Get the current page or 1
-        $page = $request->query->getInt('page', 1);
-
-        // Define how many items we want to be visible on each page
-        $pageSize = 10;
-
-        // Get our entities paginated
-        $paginator = new Paginator($queryBuilder);
-
-        // Get the current page results
-        $currentPageResults = array_slice($paginator->getIterator()->getArrayCopy(), ($page-1)*$pageSize, $pageSize);
-
-        // Create a new Laravel collection from the results and return
-        return BookResource::collection(collect($currentPageResults));
+        $results = $this->paginationService->paginate($queryBuilder, $request);
+        return BookResource::collection($results);
     }
 
     public function store(BookStoreRequest $request): BookResource
