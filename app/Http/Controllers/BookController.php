@@ -13,7 +13,10 @@ class BookController extends Controller
 {
     public function index()
     {
-        //
+        $em = app('em');
+        $books = $em->getRepository(Book::class)->findAll();
+
+        return BookResource::collection($books);
     }
 
     public function store(BookStoreRequest $request): BookResource
